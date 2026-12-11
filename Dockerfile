@@ -1,23 +1,21 @@
-FROM golang:1.27.4-alpine3.23 AS builder
+FROM --platform=$BUILDPLATFORM golang:1.27.5-alpine3.24 AS builder
 
-WORKDIR /go/src/github.com/mxssl/wait-for-pg
+WORKDIR /src
+
+# Download dependencies first to make better use of the layer cache
+COPY go.mod go.sum ./
+RUN go mod download
+
 COPY . .
 
-# Install external dependencies
-RUN apk add --no-cache \
-	ca-certificates=20260413-r0 \
-	curl=8.19.0-r0 \
-	git=2.52.0-r0
-
-# Compile binary
+# Build a static binary for the target platform
+ARG TARGETOS
+ARG TARGETARCH
 RUN CGO_ENABLED=0 \
-	GOOS="$(go env GOHOSTOS)" \
-	GOARCH="$(go env GOHOSTARCH)" \
-	go build -v -o wait-for-pg
+	GOOS="${TARGETOS:-$(go env GOHOSTOS)}" \
+	GOARCH="${TARGETARCH:-$(go env GOHOSTARCH)}" \
+	go build -trimpath -ldflags="-s -w" -o /out/wait-for-pg .
 
-# Copy compiled binary to clear Alpine Linux image
-FROM alpine:3.24
-WORKDIR /
-RUN apk add --no-cache ca-certificates=20260413-r0
-COPY --from=builder /go/src/github.com/mxssl/wait-for-pg/wait-for-pg /usr/local/bin/wait-for-pg
-RUN chmod +x /usr/local/bin/wait-for-pg
+# Minimal runtime image: no shell, no package manager, runs as non-root
+FROM gcr.io/distroless/static-debian13:nonroot@sha256:8ce6dd87e9823c5b48dcfb2c8604714ccb351ce59607327bcc4957448da279b5
+COPY --from=builder /out/wait-for-pg /usr/local/bin/wait-for-pg

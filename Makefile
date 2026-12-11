@@ -2,14 +2,13 @@ BINARY_NAME=wait-for-pg
 CURRENT_DIR=$(shell pwd)
 TAG=$(shell git describe --tags --exact-match)
 DOCKER_REGISTRY=mxssl
-export GO111MODULE=on
 
-.PHONY: all build clean lint test init github-release-dry github-release docker-release
+.PHONY: all build clean lint test github-release-dry github-release docker-release
 
 all: build
 
 build:
-	go build -v -mod=vendor -o ${BINARY_NAME}
+	go build -v -o ${BINARY_NAME}
 
 clean:
 	rm -f ${BINARY_NAME}
@@ -20,9 +19,6 @@ lint:
 test:
 	go test -v ./...
 
-init:
-	go mod init
-
 tidy:
 	go mod tidy
 
@@ -31,11 +27,11 @@ deps-update:
 
 github-release-dry:
 	@echo "TAG: ${TAG}"
-	goreleaser release --rm-dist --snapshot --skip-publish
+	goreleaser release --clean --snapshot --skip=publish
 
 github-release:
 	@echo "TAG: ${TAG}"
-	goreleaser release --rm-dist
+	goreleaser release --clean
 
 docker-release:
 	@echo "Registry: ${DOCKER_REGISTRY}"

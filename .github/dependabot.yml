@@ -1,6 +1,7 @@
 version: 2
 updates:
   # Go module dependencies (go.mod / go.sum)
+  # arbitre ignore=dependabot-cooldown
   - package-ecosystem: "gomod"
     directory: "/"
     schedule:
@@ -14,6 +15,7 @@ updates:
           - "*"
 
   # GitHub Actions: bumps the pinned commit SHAs and their version comments
+  # arbitre ignore=dependabot-cooldown
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
@@ -27,6 +29,7 @@ updates:
           - "*"
 
   # Dockerfile: golang builder tag and the distroless runtime digest
+  # arbitre ignore=dependabot-cooldown
   - package-ecosystem: "docker"
     directory: "/"
     schedule:

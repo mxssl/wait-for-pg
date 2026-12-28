@@ -1,0 +1,6 @@
+.git
+.github
+.vscode
+.claude
+dist
+wait-for-pg

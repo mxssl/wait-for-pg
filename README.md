@@ -123,18 +123,25 @@ spec:
       initContainers:
         - name: wait-for-pg
           image: mxssl/wait-for-pg:v1.0.6
-          command: ["sh", "-c"]
-          args:
-            - >
-              wait-for-pg check
-              --host $(PGHOST)
-              --port $(PGPORT)
-              --user $(PGUSER)
-              --password $(PGPASSWORD)
-              --dbname $(PGDATABASE)
-              --sslmode disable
-              --retry 30
-              --sleep 2
+          command:
+            - wait-for-pg
+            - check
+            - --host
+            - $(PGHOST)
+            - --port
+            - $(PGPORT)
+            - --user
+            - $(PGUSER)
+            - --password
+            - $(PGPASSWORD)
+            - --dbname
+            - $(PGDATABASE)
+            - --sslmode
+            - disable
+            - --retry
+            - "30"
+            - --sleep
+            - "2"
           envFrom:
             - secretRef:
                 name: pg-credentials

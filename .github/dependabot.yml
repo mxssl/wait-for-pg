@@ -1,20 +1,39 @@
 version: 2
 updates:
+  # Go module dependencies (go.mod / go.sum)
   # arbitre ignore=dependabot-cooldown
-  - package-ecosystem: gomod
-    directory: '/'
+  - package-ecosystem: "gomod"
+    directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      go-dependencies:
+        patterns:
+          - "*"
+
+  # GitHub Actions: bumps the pinned commit SHAs and their version comments
   # arbitre ignore=dependabot-cooldown
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+
+  # Dockerfile: golang builder tag and the distroless runtime digest
   # arbitre ignore=dependabot-cooldown
   - package-ecosystem: "docker"
     directory: "/"
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 10
+    commit-message:
+      prefix: "chore(deps)"

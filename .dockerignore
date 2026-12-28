@@ -1,6 +1,7 @@
 .git
 .github
-.vscode
 .claude
+.vscode
 dist
 wait-for-pg
+*.md

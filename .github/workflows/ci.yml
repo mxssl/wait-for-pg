@@ -2,10 +2,14 @@ name: "CI"
 
 on:
   push:
+    branches:
+      - main
     tags:
-    - '*'
+      - '*'
+  pull_request:
 
-permissions: {}
+permissions:
+  contents: read
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -15,9 +19,7 @@ concurrency:
 jobs:
   lint:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      contents: read
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -25,17 +27,24 @@ jobs:
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.5'
+          # Latest patch release, so builds pick up Go security fixes
+          go-version: '1.27.x'
+          check-latest: true
           cache: false
       - name: golangci-lint
-        uses: golangci/golangci-lint-action@cc093231b8ee9ab1ca0dcfd8cd421bed99bc4d2d # v10
+        uses: golangci/golangci-lint-action@7ea8a6a1a5d2fe712d3dd4b2c555144a110eb5b6 # v10.0.0
+        with:
+          version: v2.16
+      - name: Test
+        run: go test -race ./...
+      - name: Docker build
+        run: docker build --tag wait-for-pg:ci .
 
   docker-release:
+    if: startsWith(github.ref, 'refs/tags/')
     needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
-    permissions:
-      contents: read
     env:
       IMAGE_NAME: mxssl/wait-for-pg
     steps:
@@ -70,24 +79,27 @@ jobs:
           pull: true
 
   github-release:
+    if: startsWith(github.ref, 'refs/tags/')
     needs: lint
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
-      contents: write
+      contents: write # create the GitHub release and upload assets
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0 # GoReleaser needs the full history and tags for the changelog
           persist-credentials: false
       - name: Set up Go
         uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
         with:
-          go-version: '1.27.5'
+          go-version: '1.27.x'
+          check-latest: true
           cache: false
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
         with:
-          version: latest
+          version: '~> v2'
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

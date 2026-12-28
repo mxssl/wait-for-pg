@@ -31,7 +31,7 @@ Each attempt has a 1 second connection timeout, so with a single host the total 
 Download a release from the [releases page](https://github.com/mxssl/wait-for-pg/releases):
 
 ```sh
-wget https://github.com/mxssl/wait-for-pg/releases/download/v1.1.0/wait-for-pg-linux-amd64.tar.gz
+wget https://github.com/mxssl/wait-for-pg/releases/download/v1.1.1/wait-for-pg-linux-amd64.tar.gz
 tar xvzf wait-for-pg-linux-amd64.tar.gz
 sudo install wait-for-pg /usr/local/bin/wait-for-pg
 rm wait-for-pg wait-for-pg-linux-amd64.tar.gz
@@ -56,7 +56,7 @@ go install github.com/mxssl/wait-for-pg@latest
 ### Docker
 
 ```sh
-docker run --rm mxssl/wait-for-pg:v1.1.0 \
+docker run --rm mxssl/wait-for-pg:v1.1.1 \
   wait-for-pg check \
     --host postgres.example.com \
     --port 5432 \
@@ -85,7 +85,7 @@ services:
       POSTGRES_DB: dbname
 
   wait-for-pg:
-    image: mxssl/wait-for-pg:v1.1.0
+    image: mxssl/wait-for-pg:v1.1.1
     command:
       - wait-for-pg
       - check
@@ -143,7 +143,7 @@ spec:
     spec:
       initContainers:
         - name: wait-for-pg
-          image: mxssl/wait-for-pg:v1.1.0
+          image: mxssl/wait-for-pg:v1.1.1
           # Host, port, user, password and database come from the PG* variables in the Secret
           command: ["wait-for-pg", "check", "--sslmode=disable", "--retry=30", "--sleep=2"]
           envFrom:
